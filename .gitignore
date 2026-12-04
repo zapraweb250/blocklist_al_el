@@ -1,0 +1,7 @@
+# Konfigurasi & URL lokal (jangan di-commit ke GitHub)
+sources/upstream-urls.local.txt
+sources/custom-block.local.txt
+*.bak
+*.tmp
+__pycache__/
+*.pyc
