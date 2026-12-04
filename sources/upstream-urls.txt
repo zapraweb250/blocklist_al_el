@@ -1,2 +1,0 @@
-# Sumber blocklist publik (satu URL per baris)
-https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts

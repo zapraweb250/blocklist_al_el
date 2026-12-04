@@ -6,3 +6,5 @@ sources/custom-block.local.txt
 __pycache__/
 *.pyc
 *.bak.*
+sources/
+scripts/
