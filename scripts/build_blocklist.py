@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import re
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -72,14 +72,17 @@ def load_allowlist() -> set:
 def write_outputs(prefix: str, domains: set, skipped: int) -> None:
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     ordered = sorted(domains)
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    now_u = datetime.now(timezone.utc)
+    stamp = f"{now_u.astimezone(timezone(timedelta(hours=7))).strftime('%Y-%m-%d %H:%M:%S WIB')} ({now_u.strftime('%Y-%m-%d %H:%M:%S UTC')})"
 
     domains_path = DIST_DIR / f"domains-{prefix}.txt"
     hosts_path = DIST_DIR / f"hosts-{prefix}"
 
     header = [
-        f"# Custom DNS Blocklist ({prefix})",
-        f"# Generated: {stamp}",
+        f"# Title: Blocklist Al El ({prefix})",
+        "# Author / Credit: Fajar Firdaus (https://zapsquad.my.id/)",
+        "# Repository: https://github.com/zapraweb250/blocklist_al_el",
+        f"# Last Updated: {stamp}",
         f"# Total domains: {len(ordered)}",
         f"# Skipped (allowlist/safe): {skipped}",
         "",
@@ -89,8 +92,10 @@ def write_outputs(prefix: str, domains: set, skipped: int) -> None:
     hosts_path.write_text("\n".join(hosts_lines) + "\n", encoding="utf-8")
     pihole_path = DIST_DIR / f"pihole-{prefix}.txt"
     pihole_header = [
-        f"# Custom Pi-hole Blocklist ({prefix})",
-        f"# Generated: {stamp}",
+        f"# Title: Blocklist Al El - Pi-hole ({prefix})",
+        "# Author / Credit: Fajar Firdaus (https://zapsquad.my.id/)",
+        "# Repository: https://github.com/zapraweb250/blocklist_al_el",
+        f"# Last Updated: {stamp}",
         f"# Total domains: {len(ordered)}",
         f"# Skipped (allowlist/safe): {skipped}",
         "",
