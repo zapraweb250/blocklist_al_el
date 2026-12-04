@@ -26,3 +26,12 @@ Maintained as part of the [ZapSquad](https://zapsquad.my.id/) infrastructure & D
 
 - **Website:** [https://zapsquad.my.id/](https://zapsquad.my.id/)
 - **License:** Released under the [MIT License](LICENSE).
+
+## Pi-hole Adlists
+
+Gunakan URL raw berikut pada menu **Adlists** (Pi-hole v5) atau **Lists** (Pi-hole v6), lalu jalankan `pihole -g` (Update Gravity):
+
+- **Pi-hole Core (Recommended):**
+  `https://raw.githubusercontent.com/zapraweb250/blocklist_al_el/main/dist/pihole-core.txt`
+- **Pi-hole Full (Aggressive):**
+  `https://raw.githubusercontent.com/zapraweb250/blocklist_al_el/main/dist/pihole-full.txt`

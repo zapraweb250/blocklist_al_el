@@ -1,5 +1,5 @@
 # Custom DNS Blocklist (full)
-# Generated: 2026-12-04 09:57:39 UTC
+# Generated: 2026-12-04 16:06:10 UTC
 # Total domains: 212944
 # Skipped (allowlist/safe): 9
 

@@ -87,7 +87,16 @@ def write_outputs(prefix: str, domains: set, skipped: int) -> None:
     domains_path.write_text("\n".join(header + ordered) + "\n", encoding="utf-8")
     hosts_lines = header + [f"0.0.0.0 {d}" for d in ordered]
     hosts_path.write_text("\n".join(hosts_lines) + "\n", encoding="utf-8")
-    print(f"[SAVE] dist/domains-{prefix}.txt ({len(ordered)} domain)")
+    pihole_path = DIST_DIR / f"pihole-{prefix}.txt"
+    pihole_header = [
+        f"# Custom Pi-hole Blocklist ({prefix})",
+        f"# Generated: {stamp}",
+        f"# Total domains: {len(ordered)}",
+        f"# Skipped (allowlist/safe): {skipped}",
+        "",
+    ]
+    pihole_path.write_text("\n".join(pihole_header + [f"0.0.0.0 {d}" for d in ordered]) + "\n", encoding="utf-8")
+    print(f"[SAVE] dist/domains-{prefix}.txt, dist/hosts-{prefix}, dist/pihole-{prefix}.txt ({len(ordered)} domain)")
 
 
 def collect_from_sources(url_files: list, allowlist: set) -> tuple:
