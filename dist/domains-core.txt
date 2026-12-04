@@ -1,7 +1,7 @@
-# Custom DNS Blocklist (Core)
-# Generated: 2026-12-04 09:55:03 UTC
+# Custom DNS Blocklist (core)
+# Generated: 2026-12-04 09:57:37 UTC
 # Total domains: 80597
-# Skipped: 8
+# Skipped (allowlist/safe): 8
 
 0.0.0.0.creative.hpyrdr.com
 0.0.0.0.hpyrdr.com

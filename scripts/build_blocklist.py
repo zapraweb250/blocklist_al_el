@@ -13,35 +13,87 @@ SAFE_SUFFIXES = (".go.id",)
 MIN_DOMAINS_CORE = 100
 MIN_DOMAINS_FULL = 100
 
+
 def is_protected(domain: str, allowlist: set) -> bool:
     if domain in allowlist or any(domain.endswith(s) for s in SAFE_SUFFIXES):
         return True
     return any(domain.endswith(f".{a}") for a in allowlist)
 
-def clean_domain(raw: str) -> Optional[str]:
-    line = raw.split("#", 1)[0].strip().lower()
-    if not line:
+
+def normalize_token(tok: str) -> Optional[str]:
+    d = tok.strip().strip('"').strip("'").strip("(),").strip(".").lower()
+    if not d or d in {"localhost", "localhost.localdomain", "broadcasthost", "ip6-localhost", "ip6-loopback"}:
         return None
-    parts = line.split()
-    d = parts[1] if len(parts) >= 2 and parts[0] in {"0.0.0.0", "127.0.0.1", "::1"} else parts[0]
-    d = d.strip(".")
-    if d in {"localhost", "localhost.localdomain", "broadcasthost", "ip6-localhost", "ip6-loopback"}:
+    if d.startswith("domains_to_clean="):
         return None
     return d if DOMAIN_RE.match(d) else None
+
+
+def extract_domains(raw: str) -> list:
+    line = raw.split("#", 1)[0].strip()
+    if not line or line in {"(", ")"}:
+        return []
+    parts = line.split()
+    if len(parts) >= 2 and parts[0] in {"0.0.0.0", "127.0.0.1", "::1"}:
+        d = normalize_token(parts[1])
+        return [d] if d else []
+    found = []
+    for tok in parts:
+        d = normalize_token(tok)
+        if d:
+            found.append(d)
+    return found
+
+
+def clean_domain(raw: str) -> Optional[str]:
+    found = extract_domains(raw)
+    return found[0] if found else None
+
 
 def read_lines(path: Path) -> list:
     return path.read_text(encoding="utf-8").splitlines() if path.exists() else []
 
+
 def fetch_url(url: str) -> list:
-    req = urllib.request.Request(url, headers={"User-Agent": "custom-dns-blocklist/1.3"})
+    req = urllib.request.Request(url, headers={"User-Agent": "custom-dns-blocklist/1.4"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8", errors="ignore").splitlines()
+
+
+def load_allowlist() -> set:
+    allow = set()
+    for line in read_lines(SOURCES_DIR / "allowlist.txt"):
+        d = clean_domain(line)
+        if d:
+            allow.add(d)
+    return allow
+
+
+def write_outputs(prefix: str, domains: set, skipped: int) -> None:
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    ordered = sorted(domains)
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+    domains_path = DIST_DIR / f"domains-{prefix}.txt"
+    hosts_path = DIST_DIR / f"hosts-{prefix}"
+
+    header = [
+        f"# Custom DNS Blocklist ({prefix})",
+        f"# Generated: {stamp}",
+        f"# Total domains: {len(ordered)}",
+        f"# Skipped (allowlist/safe): {skipped}",
+        "",
+    ]
+    domains_path.write_text("\n".join(header + ordered) + "\n", encoding="utf-8")
+    hosts_lines = header + [f"0.0.0.0 {d}" for d in ordered]
+    hosts_path.write_text("\n".join(hosts_lines) + "\n", encoding="utf-8")
+    print(f"[SAVE] dist/domains-{prefix}.txt ({len(ordered)} domain)")
+
 
 def collect_from_sources(url_files: list, allowlist: set) -> tuple:
     domains, skipped = set(), 0
     for line in read_lines(SOURCES_DIR / "custom-block.txt"):
-        d = clean_domain(line)
-        if d:
+        for d in extract_domains(line):
             if is_protected(d, allowlist):
                 skipped += 1
             else:
@@ -51,40 +103,37 @@ def collect_from_sources(url_files: list, allowlist: set) -> tuple:
             u = raw_url.split("#", 1)[0].strip()
             if not u:
                 continue
-            added = 0
+            before = len(domains)
             try:
                 for raw_line in fetch_url(u):
-                    d = clean_domain(raw_line)
-                    if not d:
-                        continue
-                    if is_protected(d, allowlist):
-                        skipped += 1
-                    elif d not in domains:
-                        domains.add(d)
-                        added += 1
+                    for d in extract_domains(raw_line):
+                        if is_protected(d, allowlist):
+                            skipped += 1
+                        else:
+                            domains.add(d)
+                added = len(domains) - before
                 print(f"[OK] {ufile.name} -> {u} (+{added} domain unik)")
             except Exception as exc:
-                print(f"[WARN] Gagal mengambil {u}: {exc}")
+                print(f"[WARN] {ufile.name} -> {u} gagal: {exc}")
     return domains, skipped
 
-def write_outputs(prefix: str, label: str, domains_set: set, skipped: int, min_expected: int) -> None:
-    if len(domains_set) < min_expected:
-        print(f"[SKIP] {prefix}: jumlah domain ({len(domains_set)}) < {min_expected}")
-        return
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
-    sorted_domains = sorted(domains_set)
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    header = [f"# Custom DNS Blocklist ({label})", f"# Generated: {stamp}", f"# Total domains: {len(sorted_domains)}", f"# Skipped: {skipped}", ""]
-    (DIST_DIR / f"domains-{prefix}.txt").write_text("\n".join(header + sorted_domains) + "\n", encoding="utf-8")
-    (DIST_DIR / f"hosts-{prefix}").write_text("\n".join(header + [f"0.0.0.0 {d}" for d in sorted_domains]) + "\n", encoding="utf-8")
-    print(f"[SAVE] dist/domains-{prefix}.txt ({len(sorted_domains)} domain)")
 
 def main() -> None:
-    allowlist = {d for line in read_lines(SOURCES_DIR / "allowlist.txt") if (d := clean_domain(line))}
-    core_set, core_skip = collect_from_sources([SOURCES_DIR / "upstream-urls.txt"], allowlist)
-    write_outputs("core", "Core", core_set, core_skip, MIN_DOMAINS_CORE)
-    full_set, full_skip = collect_from_sources([SOURCES_DIR / "upstream-urls.txt", SOURCES_DIR / "upstream-urls.local.txt"], allowlist)
-    write_outputs("full", "Full incl. local/Komdigi", full_set, full_skip, MIN_DOMAINS_FULL)
+    allowlist = load_allowlist()
+
+    core_domains, core_skipped = collect_from_sources([SOURCES_DIR / "upstream-urls.txt"], allowlist)
+    if len(core_domains) < MIN_DOMAINS_CORE:
+        raise SystemExit(f"Domain core terlalu sedikit ({len(core_domains)}), batalkan tulis.")
+    write_outputs("core", core_domains, core_skipped)
+
+    full_domains, full_skipped = collect_from_sources(
+        [SOURCES_DIR / "upstream-urls.txt", SOURCES_DIR / "upstream-urls.local.txt"],
+        allowlist,
+    )
+    if len(full_domains) < MIN_DOMAINS_FULL:
+        raise SystemExit(f"Domain full terlalu sedikit ({len(full_domains)}), batalkan tulis.")
+    write_outputs("full", full_domains, full_skipped)
+
 
 if __name__ == "__main__":
     main()
