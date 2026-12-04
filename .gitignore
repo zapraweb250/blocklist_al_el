@@ -5,3 +5,4 @@ sources/custom-block.local.txt
 *.tmp
 __pycache__/
 *.pyc
+*.bak.*
