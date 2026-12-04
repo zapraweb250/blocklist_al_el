@@ -1,10 +1,10 @@
 # Blocklist Al El (`blocklist_al_el`)
 
-Automated DNS blocklist build pipeline generating clean domain and hosts outputs for DNS sinkholes and AdGuard Home.
+Automated DNS blocklist build pipeline that aggregates domain sources, applies allowlist and safe-suffix filtering, and outputs clean domain and hosts files for DNS sinkholes and AdGuard Home.
 
 ## Output Files (`dist/`)
 
-- `dist/domains-core.txt` — Core domain list built from public upstream sources (`sources/upstream-urls.txt`) and custom blocks (`sources/custom-block.txt`), filtered against `sources/allowlist.txt` and safe suffixes (`.go.id`).
+- `dist/domains-core.txt` — Core domain list generated from primary upstream sources (`sources/upstream-urls.txt`) and custom blocks (`sources/custom-block.txt`).
 - `dist/domains-full.txt` — Extended domain list combining core sources with additional upstream lists.
 - `dist/hosts-core` & `dist/hosts-full` — `0.0.0.0` hosts-formatted equivalents.
 
@@ -13,6 +13,13 @@ Automated DNS blocklist build pipeline generating clean domain and hosts outputs
 - **Core:** `https://raw.githubusercontent.com/zapraweb250/blocklist_al_el/main/dist/domains-core.txt`
 - **Full:** `https://raw.githubusercontent.com/zapraweb250/blocklist_al_el/main/dist/domains-full.txt`
 
-## False-Positive Protection
+## False-Positive Protection & Recommendations
 
-Domains listed in `sources/allowlist.txt` (including their subdomains) and `.go.id` domains are automatically excluded from generated blocklists.
+- **Allowlist & Safe Suffixes:** Domains listed in `sources/allowlist.txt` (including their subdomains) and `.go.id` domains are skipped during build.
+- **Core vs. Full Selection:** Prefer `domains-core.txt` when running on resource-constrained DNS nodes or when already pairing with broad third-party blocklists; use `domains-full.txt` when wider blocking coverage is desired and sufficient memory is available.
+- **Monitor Query Logs:** Large aggregated lists can occasionally match legitimate services—review DNS query logs after enabling and add affected root domains to `sources/allowlist.txt` if needed.
+- **Keep Local/Private Feeds Out of Git:** Store private URLs or local overrides in ignored files (such as `sources/upstream-urls.local.txt`) so public repository outputs remain clean.
+
+## License
+
+Released under the [MIT License](LICENSE).
