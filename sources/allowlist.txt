@@ -12,3 +12,8 @@ canva.com
 zoom.us
 samsung.com
 telkomsel.com
+
+# Domain pribadi
+zapranet.my.id
+zapsquad.my.id
+zapraweb.my.id

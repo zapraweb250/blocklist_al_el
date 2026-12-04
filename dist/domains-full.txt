@@ -1,5 +1,5 @@
 # Custom DNS Blocklist (Full incl. local/Komdigi)
-# Generated: 2026-12-04 09:41:05 UTC
+# Generated: 2026-12-04 09:51:18 UTC
 # Total domains: 80597
 # Skipped: 8
 
