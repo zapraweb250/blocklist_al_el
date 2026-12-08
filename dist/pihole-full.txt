@@ -1,7 +1,7 @@
 # Title: Blocklist Al El - Pi-hole (full)
 # Author / Credit: Fajar Firdaus (https://zapsquad.my.id/)
 # Repository: https://github.com/zapraweb250/blocklist_al_el
-# Last Updated: 2026-12-08 03:54:25 WIB (2026-12-07 20:54:25 UTC)
+# Last Updated: 2026-12-09 03:59:41 WIB (2026-12-08 20:59:41 UTC)
 # Total domains: 215155
 # Skipped (allowlist/safe): 9
 
