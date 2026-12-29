@@ -1,7 +1,7 @@
 # Title: Blocklist Al El (full)
 # Author / Credit: Fajar Firdaus (https://zapsquad.my.id/)
 # Repository: https://github.com/zapraweb250/blocklist_al_el
-# Last Updated: 2026-12-29 03:47:49 WIB (2026-12-28 20:47:49 UTC)
+# Last Updated: 2026-12-30 03:54:49 WIB (2026-12-29 20:54:49 UTC)
 # Total domains: 220880
 # Skipped (allowlist/safe): 9
 
